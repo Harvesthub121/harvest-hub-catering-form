@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Order Catering</title>
+<meta name="description" content="Order corporate catering online" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ============================================================= -->
+  <!-- HEADER + STEP PROGRESS                                         -->
+  <!-- ============================================================= -->
+  <header class="app-header">
+    <div class="brand-row">
+      <img id="business-logo" class="business-logo" src="" alt="" />
+      <h1 id="business-name" class="business-name">Catering Order</h1>
+    </div>
+    <ol class="stepper" id="stepper" aria-label="Order progress">
+      <li class="stepper-item" data-step-index="1"><span class="stepper-dot">1</span><span class="stepper-label">Menu</span></li>
+      <li class="stepper-item" data-step-index="2"><span class="stepper-dot">2</span><span class="stepper-label">Checkout</span></li>
+      <li class="stepper-item" data-step-index="3"><span class="stepper-dot">3</span><span class="stepper-label">Your Details</span></li>
+      <li class="stepper-item" data-step-index="4"><span class="stepper-dot">4</span><span class="stepper-label">Delivery</span></li>
+      <li class="stepper-item" data-step-index="5"><span class="stepper-dot">5</span><span class="stepper-label">Payment</span></li>
+      <li class="stepper-item" data-step-index="6"><span class="stepper-dot">6</span><span class="stepper-label">Done</span></li>
+    </ol>
+  </header>
+
+  <main class="app-main">
+
+    <!-- ============================================================= -->
+    <!-- STEP 1 — PRODUCT SELECTION                                     -->
+    <!-- ============================================================= -->
+    <section class="step active" data-step="1" id="step-1" aria-labelledby="step1-heading">
+      <h2 id="step1-heading" class="step-heading">Select your items</h2>
+      <p class="step-subheading">Choose quantities for each item. Need more than 10? Use the custom quantity field.</p>
+      <p class="storewide-banner" id="storewide-banner-step1" hidden></p>
+
+      <div class="product-grid" id="product-grid"><!-- product cards injected by app.js --></div>
+
+      <div class="sticky-bar">
+        <div class="sticky-bar-total">
+          <span class="sticky-bar-label">Subtotal</span>
+          <span class="sticky-bar-amount" id="step1-subtotal">S$0.00</span>
+        </div>
+        <button type="button" class="btn btn-primary" id="step1-next">Continue to Checkout</button>
+      </div>
+      <p class="inline-error" id="step1-error" hidden>Please select at least 1 item before continuing.</p>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- STEP 2 — CHECKOUT SUMMARY & PROMO CODE                         -->
+    <!-- ============================================================= -->
+    <section class="step" data-step="2" id="step-2" aria-labelledby="step2-heading">
+      <h2 id="step2-heading" class="step-heading">Checkout summary</h2>
+      <p class="storewide-banner" id="storewide-banner-step2" hidden></p>
+
+      <div class="summary-card">
+        <div class="summary-lines" id="summary-lines"><!-- line items injected by app.js --></div>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="summary-subtotal">S$0.00</span>
+        </div>
+
+        <div class="summary-row discount-row" id="discount-row" hidden>
+          <span id="discount-label">Discount</span>
+          <span id="discount-amount">-S$0.00</span>
+        </div>
+
+        <div class="summary-row summary-row-total">
+          <span>Final Total</span>
+          <span id="summary-final-total">S$0.00</span>
+        </div>
+      </div>
+
+      <div class="promo-box">
+        <label for="promo-input" class="field-label">Promo code (optional)</label>
+        <div class="promo-input-row">
+          <input type="text" id="promo-input" class="text-input" placeholder="Enter code" autocomplete="off" />
+          <button type="button" class="btn btn-secondary" id="promo-apply-btn">Apply</button>
+        </div>
+        <p class="inline-error" id="promo-error" hidden></p>
+        <p class="inline-success" id="promo-success" hidden></p>
+      </div>
+
+      <div class="step-nav">
+        <button type="button" class="btn btn-ghost" id="step2-back">Back</button>
+        <button type="button" class="btn btn-primary" id="step2-next">Continue</button>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- STEP 3 — CUSTOMER DETAILS                                      -->
+    <!-- ============================================================= -->
+    <section class="step" data-step="3" id="step-3" aria-labelledby="step3-heading">
+      <h2 id="step3-heading" class="step-heading">Your details</h2>
+      <p class="step-subheading">We'll use these details to confirm and deliver your order.</p>
+
+      <form id="customer-form" class="form-grid" novalidate>
+        <div class="field">
+          <label for="first-name" class="field-label">First Name <span class="required-mark">*</span></label>
+          <input type="text" id="first-name" class="text-input" autocomplete="given-name" required />
+          <p class="field-error" id="first-name-error" hidden>Please enter your first name.</p>
+        </div>
+
+        <div class="field">
+          <label for="last-name" class="field-label">Last Name <span class="required-mark">*</span></label>
+          <input type="text" id="last-name" class="text-input" autocomplete="family-name" required />
+          <p class="field-error" id="last-name-error" hidden>Please enter your last name.</p>
+        </div>
+
+        <div class="field field-full">
+          <label for="company-name" class="field-label">Company Name <span class="optional-mark">(if any)</span></label>
+          <input type="text" id="company-name" class="text-input" autocomplete="organization" />
+        </div>
+
+        <div class="field field-full toggle-field">
+          <label class="field-label" for="office-event-toggle">Is this for an office event / catering order?</label>
+          <label class="switch">
+            <input type="checkbox" id="office-event-toggle" checked />
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
+
+        <div class="field field-full" id="designation-field">
+          <label for="designation" class="field-label">Designation <span class="required-mark">*</span></label>
+          <input type="text" id="designation" class="text-input" placeholder="e.g. Office Manager, PA to CEO" />
+          <p class="field-error" id="designation-error" hidden>Please enter your designation.</p>
+        </div>
+
+        <div class="field field-full">
+          <label for="email" class="field-label">Email Address <span class="required-mark">*</span></label>
+          <input type="email" id="email" class="text-input" autocomplete="email" required />
+          <p class="field-error" id="email-error" hidden>Please enter a valid email address.</p>
+        </div>
+      </form>
+
+      <div class="step-nav">
+        <button type="button" class="btn btn-ghost" id="step3-back">Back</button>
+        <button type="button" class="btn btn-primary" id="step3-next">Continue</button>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- STEP 4 — DELIVERY DATE & TIME                                  -->
+    <!-- ============================================================= -->
+    <section class="step" data-step="4" id="step-4" aria-labelledby="step4-heading">
+      <h2 id="step4-heading" class="step-heading">Delivery date &amp; time</h2>
+
+      <div class="field">
+        <label for="delivery-date" class="field-label">Delivery Date <span class="required-mark">*</span></label>
+        <input type="date" id="delivery-date" class="text-input" />
+        <p class="lead-time-note" id="lead-time-note"></p>
+        <p class="lead-time-note" id="weekend-holiday-note"></p>
+        <p class="field-error" id="date-error" hidden>Please select a valid delivery date.</p>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Delivery Time Slot <span class="required-mark">*</span></span>
+        <div class="time-slot-grid" id="time-slot-grid"><!-- time slot buttons injected by app.js --></div>
+        <p class="field-error" id="time-slot-error" hidden>Please select a delivery time slot.</p>
+      </div>
+
+      <div class="step-nav">
+        <button type="button" class="btn btn-ghost" id="step4-back">Back</button>
+        <button type="button" class="btn btn-primary" id="step4-next">Continue to Payment</button>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- STEP 5 — PAYMENT (PayNow + Bank Transfer)                      -->
+    <!-- ============================================================= -->
+    <section class="step" data-step="5" id="step-5" aria-labelledby="step5-heading">
+      <h2 id="step5-heading" class="step-heading">Payment</h2>
+
+      <div class="paynow-total">
+        <span class="paynow-total-label">Amount to pay</span>
+        <span class="paynow-total-amount" id="paynow-final-total">S$0.00</span>
+      </div>
+
+      <div id="payment-methods-wrap">
+        <div class="payment-methods-grid">
+          <div class="payment-method-card">
+            <h3 class="payment-method-title">Pay with PayNow</h3>
+            <div class="paynow-qr-container" id="paynow-qr-container" aria-live="polite">
+              <!-- dynamic QR (or fallback image) rendered here by app.js -->
+            </div>
+            <p class="paynow-instructions" id="paynow-instructions">Scan with your banking app — the amount is already filled in. Just confirm and pay.</p>
+          </div>
+
+          <div class="payment-method-card">
+            <h3 class="payment-method-title">Pay by Bank Transfer</h3>
+            <div class="bank-transfer-details" id="bank-transfer-details"><!-- filled by app.js from config --></div>
+            <p class="paynow-instructions">Transfer the exact amount above, then confirm below.</p>
+          </div>
+        </div>
+
+        <div class="field payment-method-select">
+          <span class="field-label">Which method did you use to pay? <span class="required-mark">*</span></span>
+          <div class="payment-method-radio-row" id="payment-method-radio-row">
+            <label class="radio-pill">
+              <input type="radio" name="payment-method" value="PayNow" />
+              <span>PayNow</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="payment-method" value="Bank Transfer" />
+              <span>Bank Transfer</span>
+            </label>
+          </div>
+          <p class="field-error" id="payment-method-error" hidden>Please select which method you used to pay.</p>
+        </div>
+      </div>
+
+      <p class="no-payment-message" id="no-payment-message" hidden>Your order total is S$0.00 after discount — no payment is needed. Just confirm your order below.</p>
+
+      <button type="button" class="btn btn-primary btn-block" id="payment-made-btn">Payment is made</button>
+      <p class="payment-status" id="payment-status" hidden></p>
+
+      <div class="step-nav">
+        <button type="button" class="btn btn-ghost" id="step5-back">Back</button>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- STEP 6 — CONFIRMATION                                          -->
+    <!-- ============================================================= -->
+    <section class="step" data-step="6" id="step-6" aria-labelledby="step6-heading">
+      <div class="confirmation-box">
+        <div class="confirmation-icon">&#10003;</div>
+        <h2 id="step6-heading" class="step-heading">Order received</h2>
+        <p class="confirmation-message">Thank you for your order we've received. Please wait for email confirmation on the selected Date &amp; Time of delivery.</p>
+
+        <div class="receipt-tab">
+          <div class="receipt-tab-text">
+            <span class="receipt-tab-title">Your receipt is ready</span>
+            <span class="receipt-tab-subtitle">Download a PDF copy for your records</span>
+          </div>
+          <button type="button" class="btn btn-primary" id="download-receipt-btn">Download Receipt</button>
+        </div>
+        <p class="inline-error" id="receipt-status" hidden></p>
+
+        <button type="button" class="btn btn-ghost" id="start-new-order-btn">Place another order</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <span id="business-name-footer"></span>
+  </footer>
+</div>
+
+<script src="config.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

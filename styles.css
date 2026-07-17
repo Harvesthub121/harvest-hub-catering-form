@@ -1,0 +1,851 @@
+/* ============================================================================
+   DESIGN TOKENS — tweak these to re-theme the whole form quickly
+   ============================================================================ */
+:root {
+  /* Brand palette -- sampled directly from the Harvest Hub brand reference
+     (cream background + brick-red accent). Everything below derives from
+     just --color-primary via HSL lightness adjustments, so re-theming
+     again later is just a matter of changing these few values. */
+  --color-bg: #f0e7d0;          /* overall cream */
+  --color-surface: #ffffff;     /* cards stay white for contrast against the cream page */
+  --color-text: #1f2430;
+  --color-text-muted: #5a6068;  /* darkened slightly from the original gray -- the
+     lighter version dropped below WCAG AA contrast (3.92:1) on the new,
+     darker cream background; this passes comfortably on both cream and white (5.15:1 / 6.35:1) */
+  --color-border: #e6e3de;
+  --color-primary: #a84030;        /* brand red (was orange) */
+  --color-primary-dark: #782e22;   /* darker red -- hover states, emphasis text */
+  --color-primary-light: #d5b5b0;  /* soft dusty-rose tint -- highlighted backgrounds */
+  --color-success: #16a34a;
+  --color-success-light: #eafaf0;
+  --color-error: #dc2626;
+  --color-error-light: #fdecec;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 1px 2px rgba(20, 20, 20, 0.06);
+  --shadow-md: 0 6px 20px rgba(20, 20, 20, 0.08);
+  --max-width: 760px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+/* Guarantee the native `hidden` attribute always wins. Without this, any
+   class that sets its own `display` (e.g. .summary-row { display: flex }
+   for the discount row) has the SAME CSS specificity as the browser's
+   default `[hidden] { display: none }` rule -- and since author stylesheets
+   load after the browser's own, ours would silently win, leaving an
+   element marked hidden from JS still visibly rendered. This bit a real
+   case: the discount row showed "-S$0.00" even with hidden=true set,
+   because .summary-row's display:flex was overriding it. */
+[hidden] { display: none !important; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; display: block; }
+button { font-family: inherit; cursor: pointer; }
+input { font-family: inherit; }
+
+/* ============================================================================
+   APP SHELL
+   ============================================================================ */
+.app-shell {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  padding: 20px 20px 0;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.business-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex: 0 0 auto;
+  box-shadow: var(--shadow-sm);
+  background: var(--color-primary-light);
+}
+.business-logo[src=""] { visibility: hidden; }
+
+.business-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.app-main {
+  flex: 1;
+  padding: 20px 20px 40px;
+}
+
+.app-footer {
+  padding: 24px 20px;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+/* ============================================================================
+   STEPPER
+   ============================================================================ */
+.stepper {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 16px;
+  gap: 4px;
+}
+
+.stepper-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.stepper-item::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: -50%;
+  width: 100%;
+  height: 2px;
+  background: var(--color-border);
+  z-index: -1;
+}
+
+.stepper-item:first-child::before { display: none; }
+
+.stepper-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-border);
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.7rem;
+  transition: background 0.2s, color 0.2s;
+}
+
+.stepper-label {
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.stepper-item.is-active .stepper-dot {
+  background: var(--color-primary);
+  color: #fff;
+}
+.stepper-item.is-active .stepper-label { color: var(--color-text); font-weight: 700; }
+.stepper-item.is-complete .stepper-dot { background: var(--color-primary-dark); color: #fff; }
+.stepper-item.is-complete::before { background: var(--color-primary-dark); }
+
+@media (max-width: 520px) {
+  .stepper-label { display: none; }
+  .stepper-item.is-active .stepper-label {
+    display: block;
+    position: absolute;
+    top: 28px;
+    font-size: 0.65rem;
+  }
+}
+
+/* ============================================================================
+   STEP VISIBILITY
+   ============================================================================ */
+.step { display: none; animation: fadeIn 0.25s ease; }
+.step.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.step-heading {
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin: 4px 0 4px;
+  letter-spacing: -0.01em;
+}
+
+.step-subheading {
+  color: var(--color-text-muted);
+  margin: 0 0 20px;
+  font-size: 0.92rem;
+}
+
+/* Storewide discount banner (e.g. "FirstOrder$20off") -- shown on both the
+   Menu and Checkout pages. Nudge tone while not yet eligible, celebratory
+   tone once the discount is actually active. */
+.storewide-banner {
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  margin: 0 0 20px;
+  text-align: center;
+}
+.storewide-banner.storewide-banner-active {
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+
+/* ============================================================================
+   BUTTONS
+   ============================================================================ */
+.btn {
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 13px 22px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: transform 0.05s ease, opacity 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-primary { background: var(--color-primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--color-primary-dark); }
+
+.btn-secondary { background: var(--color-primary-light); color: var(--color-primary-dark); }
+.btn-secondary:hover:not(:disabled) { background: #fbdcc6; }
+
+.btn-ghost { background: transparent; color: var(--color-text-muted); border: 1px solid var(--color-border); }
+.btn-ghost:hover:not(:disabled) { background: var(--color-border); }
+
+.btn-block { width: 100%; }
+
+.step-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+}
+.step-nav .btn { flex: 1; }
+
+/* ============================================================================
+   STEP 1 — PRODUCT GRID
+   ============================================================================ */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 90px; /* room for sticky bar */
+}
+
+@media (max-width: 480px) {
+  .product-grid { grid-template-columns: 1fr; }
+}
+
+.product-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+}
+
+.product-card-img-wrap {
+  aspect-ratio: 4 / 3;
+  background: var(--color-primary-light);
+  overflow: hidden;
+  position: relative;
+}
+/* contain (not cover) so the full photo is always visible -- several
+   product photos are portrait/tall (e.g. drink cups) while this box is a
+   landscape 4:3, and "cover" was cropping their tops/bottoms off to fill
+   the box. Any letterboxing shows the box's own background color, which
+   is already themed to match, instead of empty white bars. */
+.product-card-img-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* Subtle gradient so the photo-toggle dots stay legible over bright photos */
+.product-card-img-wrap::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 36px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.28));
+  pointer-events: none;
+}
+
+.product-photo-dots {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  z-index: 2;
+}
+
+/* The button itself is a generous 26px tap target (comfortably tappable
+   on a real phone screen) even though the VISIBLE dot inside it is much
+   smaller -- decoupling "easy to tap" from "visually subtle" via the
+   ::before pseudo-element below. */
+.product-photo-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.product-photo-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  transition: background 0.15s, transform 0.15s;
+}
+.product-photo-dot.is-active::before { background: #ffffff; transform: scale(1.15); }
+
+.product-card-body {
+  padding: 12px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.product-card-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.3;
+  min-height: 2.4em;
+}
+
+.product-card-price {
+  color: var(--color-primary-dark);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.product-card-controls {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qty-row { display: flex; align-items: center; gap: 8px; }
+.qty-row label { font-size: 0.75rem; color: var(--color-text-muted); flex: 0 0 auto; }
+
+.qty-select, .custom-qty-input {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 7px 8px;
+  font-size: 0.85rem;
+  width: 100%;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.custom-qty-note {
+  font-size: 0.68rem;
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}
+
+.qty-select:disabled { opacity: 0.45; }
+
+.line-total {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.product-description {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* Collapsible "Nutrition & macros" section -- collapsed by default to
+   keep the product grid scannable; expands in place on tap/click. */
+.nutrition-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  border: none;
+  border-top: 1px dashed var(--color-border);
+  background: none;
+  padding: 10px 0 0;
+  margin-top: 4px;
+  color: var(--color-primary-dark);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  text-align: left;
+}
+.nutrition-chevron {
+  display: inline-block;
+  transition: transform 0.15s;
+  font-size: 0.7rem;
+}
+.nutrition-toggle.is-expanded .nutrition-chevron { transform: rotate(180deg); }
+
+.nutrition-panel { padding-top: 10px; }
+
+.macro-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.macro-pill {
+  background: var(--color-bg);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+.macro-pill-protein {
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.allergens-line {
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+/* ============================================================================
+   STICKY BAR (Step 1)
+   ============================================================================ */
+.sticky-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: var(--shadow-md);
+  z-index: 30;
+}
+
+.sticky-bar-total { display: flex; flex-direction: column; }
+.sticky-bar-label { font-size: 0.72rem; color: var(--color-text-muted); }
+.sticky-bar-amount { font-size: 1.2rem; font-weight: 800; }
+
+/* ============================================================================
+   FORM FIELDS (shared)
+   ============================================================================ */
+.field { margin-bottom: 18px; }
+.field-full { grid-column: 1 / -1; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+@media (max-width: 560px) {
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+.field-label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+
+.required-mark { color: var(--color-primary); }
+.optional-mark { color: var(--color-text-muted); font-weight: 400; font-size: 0.8rem; }
+
+.text-input {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.text-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+.text-input.has-error { border-color: var(--color-error); }
+
+.field-error, .inline-error {
+  color: var(--color-error);
+  font-size: 0.8rem;
+  margin: 6px 0 0;
+  background: var(--color-error-light);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.inline-success {
+  color: var(--color-success);
+  font-size: 0.8rem;
+  margin: 6px 0 0;
+  background: var(--color-success-light);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+}
+
+/* ============================================================================
+   TOGGLE SWITCH (Step 3 — office event toggle)
+   ============================================================================ */
+.toggle-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+.toggle-field .field-label { margin-bottom: 0; flex: 1; }
+
+.switch { position: relative; display: inline-block; width: 46px; height: 26px; flex: 0 0 auto; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch-track {
+  position: absolute; inset: 0;
+  background: var(--color-border);
+  border-radius: 999px;
+  transition: background 0.2s;
+  cursor: pointer;
+}
+.switch-thumb {
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 20px; height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s;
+  box-shadow: var(--shadow-sm);
+}
+.switch input:checked + .switch-track { background: var(--color-primary); }
+.switch input:checked + .switch-track .switch-thumb { transform: translateX(20px); }
+
+/* ============================================================================
+   STEP 2 — SUMMARY & PROMO
+   ============================================================================ */
+.summary-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  margin-bottom: 20px;
+}
+
+.summary-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.9rem;
+}
+.summary-line:first-child { padding-top: 0; }
+.summary-line-name { font-weight: 600; }
+.summary-line-meta { color: var(--color-text-muted); font-size: 0.82rem; }
+.summary-line-total { font-weight: 700; white-space: nowrap; }
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  font-size: 0.92rem;
+}
+.summary-row-total {
+  border-top: 2px solid var(--color-text);
+  margin-top: 6px;
+  padding-top: 14px;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.discount-row { color: var(--color-success); font-weight: 600; }
+
+.promo-box { margin-bottom: 8px; }
+.promo-input-row { display: flex; gap: 10px; }
+.promo-input-row .text-input { flex: 1; }
+
+/* ============================================================================
+   STEP 4 — DELIVERY
+   ============================================================================ */
+.lead-time-note {
+  font-size: 0.8rem;
+  color: var(--color-primary-dark);
+  margin: 8px 0 0;
+  font-style: italic;
+}
+
+.time-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .time-slot-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.time-slot-btn {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 12px 8px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-align: center;
+  transition: all 0.15s;
+}
+.time-slot-btn.is-selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+/* ============================================================================
+   STEP 5 — PAYMENT (PayNow + Bank Transfer, side by side)
+   ============================================================================ */
+.paynow-total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+.paynow-total-label { font-size: 0.85rem; color: var(--color-text-muted); }
+.paynow-total-amount { font-size: 2rem; font-weight: 800; color: var(--color-primary-dark); }
+
+.payment-methods-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+@media (max-width: 620px) {
+  .payment-methods-grid { grid-template-columns: 1fr; }
+}
+
+.payment-method-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.payment-method-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 14px;
+}
+
+.paynow-qr-container {
+  width: 240px;
+  height: 240px;
+  margin: 0 auto 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+/* Sharp edges matter for scan reliability -- letting the browser blur/
+   anti-alias the QR while scaling it down can make it harder to scan. */
+.paynow-qr-container img { image-rendering: pixelated; }
+.paynow-qr-container img,
+.paynow-qr-container canvas,
+.paynow-qr-container table {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.bank-transfer-details {
+  margin: 0 auto 14px;
+  text-align: left;
+  width: 100%;
+}
+.bank-transfer-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.9rem;
+}
+.bank-transfer-row:last-child { border-bottom: none; }
+.bank-transfer-row-label { color: var(--color-text-muted); }
+.bank-transfer-row-value { font-weight: 700; text-align: right; }
+
+.paynow-instructions {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  margin: auto 0 0;
+}
+
+.payment-method-select { margin-bottom: 8px; }
+
+.payment-method-radio-row {
+  display: flex;
+  gap: 12px;
+}
+
+.radio-pill {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.radio-pill input { accent-color: var(--color-primary); }
+.radio-pill:has(input:checked),
+.radio-pill.is-selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+.no-payment-message {
+  text-align: center;
+  background: var(--color-success-light);
+  color: var(--color-success);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.payment-status {
+  margin-top: 14px;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* ============================================================================
+   STEP 6 — CONFIRMATION
+   ============================================================================ */
+.confirmation-box {
+  text-align: center;
+  padding: 40px 16px;
+}
+
+.confirmation-icon {
+  width: 64px;
+  height: 64px;
+  line-half: 64px;
+  border-radius: 50%;
+  background: var(--color-success-light);
+  color: var(--color-success);
+  font-size: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+}
+
+.confirmation-message {
+  font-size: 1.02rem;
+  color: var(--color-text);
+  max-width: 420px;
+  margin: 0 auto 28px;
+  line-height: 1.6;
+}
+
+.receipt-tab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 460px;
+  margin: 0 auto 16px;
+  padding: 16px 18px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: left;
+}
+.receipt-tab-text { display: flex; flex-direction: column; gap: 2px; }
+.receipt-tab-title { font-weight: 700; font-size: 0.92rem; }
+.receipt-tab-subtitle { font-size: 0.78rem; color: var(--color-text-muted); }
+.receipt-tab .btn { flex: 0 0 auto; white-space: nowrap; }
+
+@media (max-width: 480px) {
+  .receipt-tab { flex-direction: column; align-items: stretch; text-align: center; }
+  .receipt-tab-text { align-items: center; }
+  .receipt-tab .btn { width: 100%; }
+}
+
+/* ============================================================================
+   PREVIEW-ONLY BANNER (injected only in the demo/preview build, not in the
+   real deployable index.html)
+   ============================================================================ */
+.preview-banner {
+  background: #1f2430;
+  color: #fff;
+  text-align: center;
+  font-size: 0.78rem;
+  padding: 8px 14px;
+  font-weight: 600;
+}

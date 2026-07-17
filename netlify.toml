@@ -1,0 +1,9 @@
+# Netlify build configuration.
+# Nothing here needs to change for normal use — see README.md for setup.
+#
+# This is a fully static site — no serverless functions, no environment
+# variables. Order notification emails are sent client-side to Web3Forms
+# (see config.js's web3FormsAccessKey and README.md for setup).
+
+[build]
+  publish = "."
